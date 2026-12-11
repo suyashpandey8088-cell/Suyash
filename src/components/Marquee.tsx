@@ -38,7 +38,7 @@ function MarqueeRow({ items, reverse = false }: { items: string[]; reverse?: boo
 
 export function Marquee() {
   return (
-    <section className="marquee" aria-label="Capabilities and tools">
+    <section className="marquee" data-tone="dark" aria-label="Capabilities and tools">
       <MarqueeRow items={rowOne} />
       <MarqueeRow items={rowTwo} reverse />
       <p className="sr-only">

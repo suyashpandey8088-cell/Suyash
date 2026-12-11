@@ -14,17 +14,23 @@ import { Tech } from './components/Tech';
 import { Testimonials } from './components/Testimonials';
 import { Work } from './components/Work';
 import { Why } from './components/Why';
-import { initLenis, scrollToId } from './lib/scroll';
+import { initLenis, scrollToId, stopLenis } from './lib/scroll';
+import { startScrollEngine } from './lib/scroll-engine';
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    const stopEngine = startScrollEngine();
     initLenis();
     const hash = window.location.hash;
     if (hash.length > 1) {
       window.setTimeout(() => scrollToId(hash.slice(1)), 650);
     }
+    return () => {
+      stopEngine();
+      stopLenis();
+    };
   }, []);
 
   return (

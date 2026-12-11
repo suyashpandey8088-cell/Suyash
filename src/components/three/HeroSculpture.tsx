@@ -59,7 +59,8 @@ export default function HeroSculpture({ className }: HeroSculptureProps) {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const compact = window.innerWidth < 1025;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -94,14 +95,12 @@ export default function HeroSculpture({ className }: HeroSculptureProps) {
     const sculpture = new THREE.Group();
     scene.add(sculpture);
 
-    const knotGeometry = new THREE.TorusKnotGeometry(1.18, 0.3, 260, 76);
+    const knotGeometry = new THREE.TorusKnotGeometry(1.18, 0.3, 170, 62);
     const knotMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x171611,
       metalness: 1,
-      roughness: 0.18,
-      clearcoat: 1,
-      clearcoatRoughness: 0.16,
-      envMapIntensity: 1.35,
+      roughness: 0.22,
+      envMapIntensity: 1.1,
     });
     const knot = new THREE.Mesh(knotGeometry, knotMaterial);
     knot.rotation.set(0.18, 0.32, 0.08);
@@ -128,7 +127,7 @@ export default function HeroSculpture({ className }: HeroSculptureProps) {
     ];
     const ringMaterials: THREE.Material[] = [];
     ringSpecs.forEach((spec) => {
-      const geometry = new THREE.TorusGeometry(spec.radius, spec.tube, 8, 180);
+      const geometry = new THREE.TorusGeometry(spec.radius, spec.tube, 8, 140);
       const material = new THREE.MeshBasicMaterial({
         color: spec.color,
         transparent: true,
@@ -152,7 +151,7 @@ export default function HeroSculpture({ className }: HeroSculptureProps) {
       orbitDots.add(dot);
     }
 
-    const particleCount = 240;
+    const particleCount = 160;
     const positions = new Float32Array(particleCount * 3);
     const particleColors: number[] = [];
     for (let index = 0; index < particleCount; index += 1) {
@@ -195,10 +194,16 @@ export default function HeroSculpture({ className }: HeroSculptureProps) {
     let elapsed = 0;
     let lastTime = performance.now();
 
+    let lastWidth = 0;
+    let lastHeight = 0;
     const resize = () => {
       const width = host.clientWidth;
       const height = host.clientHeight;
       if (!width || !height) return;
+      if (width === lastWidth && height === lastHeight) return;
+      lastWidth = width;
+      lastHeight = height;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 1025 ? 1 : 1.5));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();

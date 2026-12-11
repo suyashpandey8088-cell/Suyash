@@ -1,10 +1,12 @@
 import { whyPoints } from '../data/why';
 import { Reveal } from '../lib/reveal';
 import { ArrowUpRight } from './icons';
+import { useSectionProgress } from '../lib/use-section-progress';
 
 export function Why() {
+  const sectionRef = useSectionProgress<HTMLElement>();
   return (
-    <section className="section why" id="why" data-tone="acid" aria-labelledby="why-title">
+    <section className="section why section--progress" id="why" data-tone="acid" aria-labelledby="why-title" ref={sectionRef}>
       <div className="why__wash" aria-hidden="true" />
       <div className="why__watermark" aria-hidden="true">
         WHY

@@ -2,6 +2,7 @@ import { techItems } from '../data/tech';
 import { Reveal } from '../lib/reveal';
 import { ArrowUpRight } from './icons';
 import { SectionHead } from './SectionHead';
+import { useSectionProgress } from '../lib/use-section-progress';
 
 function TechItemCard({ item, index }: { item: (typeof techItems)[number]; index: number }) {
   return (
@@ -17,8 +18,9 @@ function TechItemCard({ item, index }: { item: (typeof techItems)[number]; index
 }
 
 export function Tech() {
+  const sectionRef = useSectionProgress<HTMLElement>();
   return (
-    <section className="section tech" id="tech" data-tone="dark" aria-labelledby="tech-title">
+    <section className="section tech section--progress" id="tech" data-tone="dark" aria-labelledby="tech-title" ref={sectionRef}>
       <div className="tech__watermark" aria-hidden="true">
         STACK
       </div>
@@ -35,7 +37,7 @@ export function Tech() {
             }
             intro="A practical toolkit, not a checklist. The technologies below are the ones I use when a project calls for them — chosen for clarity, performance and maintainability."
             meta={
-              <span className="section-index section-index--light">
+              <span className="section-index">
                 <span className="section-index__current">
                   {techItems.length.toString().padStart(2, '0')}
                 </span>

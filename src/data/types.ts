@@ -20,6 +20,8 @@ export type Project = {
     src: string;
     alt: string;
     position?: string;
+    /** Optional WebP source; the JPEG `src` remains the fallback. */
+    webp?: string;
   };
   /** 'left' places the visual on the left; 'right' mirrors the slide. */
   visualSide?: 'left' | 'right';

@@ -99,6 +99,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
     <div
       className="mobile-menu"
       id="mobile-menu"
+      data-tone="dark"
       role="dialog"
       aria-modal="true"
       aria-label="Site navigation"

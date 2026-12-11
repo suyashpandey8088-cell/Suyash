@@ -3,6 +3,7 @@ import { profile } from '../data/profile';
 import { stats } from '../data/stats';
 import { useAnimatedNumber } from '../lib/use-animated-number';
 import { Reveal } from '../lib/reveal';
+import { watchSpan } from '../lib/scroll-engine';
 
 function Stat({ value, label, detail }: (typeof stats)[number]) {
   const [active, setActive] = useState(false);
@@ -35,11 +36,19 @@ function Stat({ value, label, detail }: (typeof stats)[number]) {
 }
 
 export function About() {
+  const visualRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = visualRef.current;
+    if (!element) return;
+    return watchSpan(element);
+  }, []);
+
   return (
-    <section className="section about" id="about" data-tone="light" aria-labelledby="about-title">
+    <section className="section about section--progress" id="about" data-tone="light" aria-labelledby="about-title">
       <div className="container about__grid">
-        <div className="about__visual">
-          <div className="portrait" role="img" aria-label="An abstract monogram portrait of Suyash Pandey: large initials framed by concentric rings and a lime accent line.">
+        <div className="about__visual" ref={visualRef}>
+          <div className="portrait" data-tone="dark" role="img" aria-label="An abstract monogram portrait of Suyash Pandey: large initials framed by concentric rings and a lime accent line.">
             <div className="portrait__wash" aria-hidden="true" />
             <svg className="portrait__rings" viewBox="0 0 600 760" aria-hidden="true">
               <circle cx="300" cy="380" r="300" />

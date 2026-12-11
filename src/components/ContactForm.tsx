@@ -41,6 +41,11 @@ export function ContactForm() {
   const [reference, setReference] = useState('');
   const [website, setWebsite] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    formRef.current?.classList.add('is-ready');
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -136,7 +141,7 @@ export function ContactForm() {
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit} noValidate aria-busy={submitting}>
+    <form ref={formRef} className="contact-form" onSubmit={handleSubmit} noValidate aria-busy={submitting}>
       <div className="contact-form__head">
         <p className="eyebrow">Project enquiry</p>
         <h3>Tell me about the work.</h3>

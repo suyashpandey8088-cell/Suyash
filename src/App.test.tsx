@@ -23,7 +23,7 @@ beforeAll(() => {
 });
 
 describe('Portfolio application', () => {
-  it('renders the full page without runtime errors', () => {
+  it('renders the full page without runtime errors', async () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/I build digital/);
@@ -34,7 +34,7 @@ describe('Portfolio application', () => {
     expect(screen.getByRole('heading', { level: 2, name: /The tools/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /Built with/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /Have an idea/ })).toBeInTheDocument();
-    expect(screen.getByTestId('hero-sculpture')).toBeInTheDocument();
+    expect(await screen.findByTestId('hero-sculpture')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Explore my work/ })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Start a project/ }).length).toBeGreaterThan(0);
   });
