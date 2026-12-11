@@ -2840,8 +2840,12 @@ html[data-reduced-motion='true'] .service-card {
   flex-direction: column;
 }
 
-html.js .contact-form .contact-form__head,
-html.js .contact-form .field {
+/* Fields stay hidden only until the form announces it is ready. The
+   `:not()` guard keeps this rule from competing with the reveal rule
+   below — an `html.js`-prefixed hidden rule used to win on specificity
+   (0,3,1 vs 0,3,0) and left the enquiry form blank. */
+.contact-form:not(.is-ready) .contact-form__head,
+.contact-form:not(.is-ready) .field {
   opacity: 0;
   transform: translateY(14px);
   transition:

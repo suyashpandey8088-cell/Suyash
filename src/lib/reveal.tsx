@@ -19,8 +19,8 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  threshold = 0.12,
-  rootMargin = '0px 0px -6% 0px',
+  threshold = 0.01,
+  rootMargin = '0px 0px -2% 0px',
   once = true,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -40,18 +40,38 @@ export function Reveal({
       return;
     }
 
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      setShown(true);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          setShown(true);
+          reveal();
           if (once) observer.disconnect();
         }
       },
       { threshold, rootMargin },
     );
     observer.observe(element);
-    return () => observer.disconnect();
+
+    // Safety net. A short block pinned to the very end of the document (the
+    // footer line, a one-row note) can never satisfy a percentage threshold
+    // once the page stops scrolling; it would stay hidden for good. Anything
+    // genuinely on screen is therefore revealed after a grace period too.
+    const fallback = window.setTimeout(() => {
+      const rect = element.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) reveal();
+    }, 2500);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+    };
   }, [threshold, rootMargin, once]);
 
   return (
