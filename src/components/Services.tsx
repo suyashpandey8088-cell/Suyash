@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { services } from '../data/services';
 import { useAnimatedNumber } from '../lib/use-animated-number';
+import { cn } from '../lib/utils';
 import { scrollToId } from '../lib/scroll';
 import { ArrowUpRight } from './icons';
 import { Reveal } from '../lib/reveal';
 import { SectionHead } from './SectionHead';
+import { useSectionProgress } from '../lib/use-section-progress';
 
 function ServiceGlyph({ variant }: { variant: number }) {
   switch (variant) {
@@ -87,7 +89,7 @@ function ServiceCard({ service, index }: { service: (typeof services)[number]; i
   return (
     <article
       ref={ref}
-      className="service-card"
+      className={cn('service-card', active && 'is-in')}
       data-variant={service.glyph}
       style={{ '--i': index } as React.CSSProperties}
     >
@@ -118,8 +120,9 @@ function ServiceCard({ service, index }: { service: (typeof services)[number]; i
 }
 
 export function Services() {
+  const sectionRef = useSectionProgress<HTMLElement>();
   return (
-    <section className="section services" id="services" data-tone="dark" aria-labelledby="services-title">
+    <section className="section services section--progress" id="services" data-tone="dark" aria-labelledby="services-title" ref={sectionRef}>
       <div className="container">
         <Reveal>
           <SectionHead

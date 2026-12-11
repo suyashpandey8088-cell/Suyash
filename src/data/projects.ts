@@ -27,6 +27,7 @@ export const projects: Project[] = [
     ],
     image: {
       src: '/assets/redacta-cover.jpg',
+      webp: '/assets/redacta-cover.webp',
       alt: 'An editorial still life of a warm paper document partly covered by black redaction bars with a single lime accent.',
       position: 'center 38%',
     },
@@ -51,6 +52,7 @@ export const projects: Project[] = [
     links: [],
     image: {
       src: '/assets/project-business.jpg',
+      webp: '/assets/project-business.webp',
       alt: 'A minimal architectural interior with tall windows, pale plaster walls and a single lime-green chair.',
       position: 'center 45%',
     },
@@ -75,6 +77,7 @@ export const projects: Project[] = [
     links: [],
     image: {
       src: '/assets/project-portfolio.jpg',
+      webp: '/assets/project-portfolio.webp',
       alt: 'Stacked translucent sheets of frosted acrylic, vellum and brushed silver film arranged in a spiral.',
       position: 'center 50%',
     },
@@ -99,6 +102,7 @@ export const projects: Project[] = [
     links: [],
     image: {
       src: '/assets/project-experimental.jpg',
+      webp: '/assets/project-experimental.webp',
       alt: 'A liquid-chrome sculpture twisting upward against a charcoal background with a lime reflection.',
       position: 'center 45%',
     },

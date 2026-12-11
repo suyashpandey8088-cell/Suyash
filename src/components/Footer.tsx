@@ -1,6 +1,7 @@
 import { profile } from '../data/profile';
 import { scrollToId } from '../lib/scroll';
 import { ArrowUpRight, Mail } from './icons';
+import { Reveal } from '../lib/reveal';
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -8,6 +9,7 @@ export function Footer() {
   return (
     <footer className="site-footer" id="site-footer" data-tone="dark">
       <div className="container">
+        <Reveal>
         <div className="footer__top">
           <a
             className="footer__wordmark"
@@ -52,7 +54,9 @@ export function Footer() {
             </div>
           </div>
         </div>
+        </Reveal>
 
+        <Reveal delay={120}>
         <div className="footer__bottom">
           <p>© {year} {profile.name}. All rights reserved.</p>
           <p className="footer__built">Designed and built by {profile.name}.</p>
@@ -60,6 +64,7 @@ export function Footer() {
             Back to top <span aria-hidden="true">↑</span>
           </a>
         </div>
+        </Reveal>
       </div>
     </footer>
   );

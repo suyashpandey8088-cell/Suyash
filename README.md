@@ -27,7 +27,9 @@ React 18 · Vite 5 · TypeScript · Three.js · GSAP/ScrollTrigger · Framer Mot
 - `src/components/three/` — Three.js hero sculpture
 - `src/data/` — editable content: projects, services, process stages, technology,
   value points, stats, testimonials
-- `src/lib/` — validation, contact submission, scroll (Lenis), GSAP setup, reveals
+- `src/lib/` — validation, contact submission, scroll (Lenis), GSAP setup, reveals,
+  and a shared rAF scroll ticker (`scroll-engine.ts`) that drives every
+  scroll-linked effect without per-frame React re-renders
 - `src/styles/` — the single stylesheet (design tokens + per-section layout)
 - `server/` — Express app, shared contact service, and tests
 - `vite/contact-api.ts` — dev-only `/api/contact` middleware
@@ -52,6 +54,19 @@ CONTACT_WEBHOOK_URL=https://example.com/hooks/portfolio-contact
 
 `npm run dev` picks these up from `.env`; the production server reads them from the
 process environment.
+
+## Performance notes
+
+- The Three.js hero scene is code-split and loads after first paint; its render
+  loop pauses when the hero leaves the viewport or the tab is hidden, and uses a
+  reduced pixel ratio and geometry budget on smaller screens.
+- All scroll-linked values (progress hairlines, parallax, pinned gallery
+  translation, stage activation) are written to CSS custom properties inside a
+  single `requestAnimationFrame` ticker — no layout reads per scroll event.
+- Project imagery ships as WebP with a JPEG fallback; the marquee and reveal
+  effects are transform/opacity based.
+- `prefers-reduced-motion` disables Lenis smoothing, the entrance timelines and
+  the scroll-linked transforms.
 
 ## Deployment notes
 

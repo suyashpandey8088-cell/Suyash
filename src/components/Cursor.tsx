@@ -4,6 +4,10 @@ type CursorProps = {
   trail?: boolean;
 };
 
+const MAX_TRAILS = 14;
+const TRAIL_INTERVAL = 55;
+const IDLE_STOP = 140;
+
 export function Cursor({ trail = true }: CursorProps) {
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
@@ -33,7 +37,10 @@ export function Cursor({ trail = true }: CursorProps) {
     let ringY = pointerY;
     let activeMagnetic: HTMLElement | null = null;
     let raf = 0;
+    let lastMove = performance.now();
     let lastTrail = 0;
+    const pool: HTMLSpanElement[] = [];
+    let trails = 0;
 
     const setTone = (tone: string | undefined) => {
       if (tone === 'light' || tone === 'dark' || tone === 'acid') {
@@ -51,35 +58,54 @@ export function Cursor({ trail = true }: CursorProps) {
     );
     document.querySelectorAll<HTMLElement>('[data-tone]').forEach((element) => toneObserver.observe(element));
 
-    const frame = () => {
-      ringX += (pointerX - ringX) * 0.22;
-      ringY += (pointerY - ringY) * 0.22;
+    const paint = () => {
       dot.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0)`;
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
       label.style.transform = `translate3d(${ringX + 18}px, ${ringY + 18}px, 0)`;
+    };
+
+    const frame = () => {
+      raf = 0;
+      ringX += (pointerX - ringX) * 0.22;
+      ringY += (pointerY - ringY) * 0.22;
+      paint();
+      if (performance.now() - lastMove > IDLE_STOP && Math.abs(ringX - pointerX) < 0.4 && Math.abs(ringY - pointerY) < 0.4) {
+        return;
+      }
       raf = window.requestAnimationFrame(frame);
     };
-    raf = window.requestAnimationFrame(frame);
+
+    const wake = () => {
+      lastMove = performance.now();
+      if (!raf) raf = window.requestAnimationFrame(frame);
+    };
+
+    const spawnTrail = (x: number, y: number) => {
+      if (!trail || trails >= MAX_TRAILS) return;
+      const dotElement = pool.pop() ?? document.createElement('span');
+      dotElement.className = 'cursor-trail-dot';
+      dotElement.style.left = `${x}px`;
+      dotElement.style.top = `${y}px`;
+      dotElement.style.setProperty('--trail-x', `${(Math.random() - 0.5) * 12}px`);
+      dotElement.style.setProperty('--trail-y', `${-6 - Math.random() * 16}px`);
+      dotElement.addEventListener('animationend', () => {
+        dotElement.remove();
+        pool.push(dotElement);
+        trails -= 1;
+      }, { once: true });
+      document.body.append(dotElement);
+      trails += 1;
+    };
 
     const onPointerMove = (event: PointerEvent) => {
       pointerX = event.clientX;
       pointerY = event.clientY;
+      wake();
       if (!trail) return;
       const now = performance.now();
-      if (now - lastTrail < 55) return;
+      if (now - lastTrail < TRAIL_INTERVAL) return;
       lastTrail = now;
-      const trailDot = document.createElement('span');
-      trailDot.className = 'cursor-trail-dot';
-      trailDot.style.left = `${event.clientX}px`;
-      trailDot.style.top = `${event.clientY}px`;
-      const offset = (Math.random() - 0.5) * 10;
-      trailDot.style.setProperty('--trail-x', `${offset}px`);
-      trailDot.style.setProperty('--trail-y', `${offset}px`);
-      document.body.append(trailDot);
-      window.setTimeout(() => trailDot.remove(), 720);
-      if (document.querySelectorAll('.cursor-trail-dot').length > 26) {
-        document.querySelector('.cursor-trail-dot')?.remove();
-      }
+      spawnTrail(event.clientX, event.clientY);
     };
 
     const onPointerOver = (event: PointerEvent) => {
@@ -140,6 +166,7 @@ export function Cursor({ trail = true }: CursorProps) {
 
     return () => {
       window.cancelAnimationFrame(raf);
+      raf = 0;
       toneObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerover', onPointerOver);
@@ -150,6 +177,7 @@ export function Cursor({ trail = true }: CursorProps) {
       dot.remove();
       ring.remove();
       label.remove();
+      pool.forEach((element) => element.remove());
       document.querySelectorAll('.cursor-trail-dot').forEach((element) => element.remove());
       root.classList.remove('has-custom-cursor');
     };

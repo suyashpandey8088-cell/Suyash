@@ -3,9 +3,11 @@ import { profile } from '../data/profile';
 import { ContactForm } from './ContactForm';
 import { ArrowUpRight, Copy, Github, Linkedin, Mail } from './icons';
 import { Reveal } from '../lib/reveal';
+import { useSectionProgress } from '../lib/use-section-progress';
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
+  const sectionRef = useSectionProgress<HTMLElement>();
 
   const copyEmail = async () => {
     try {
@@ -18,7 +20,7 @@ export function Contact() {
   };
 
   return (
-    <section className="section contact" id="contact" data-tone="dark" aria-labelledby="contact-title">
+    <section className="section contact section--progress" id="contact" data-tone="dark" aria-labelledby="contact-title" ref={sectionRef}>
       <div className="container contact__grid">
         <div className="contact__intro">
           <Reveal>
@@ -72,13 +74,13 @@ export function Contact() {
             </div>
           </Reveal>
 
+        </div>
+
+        <div className="contact__form-wrap">
           <div className="contact__arrow" aria-hidden="true">
             <span className="contact__arrow-ring" />
             <ArrowUpRight size={54} />
           </div>
-        </div>
-
-        <div className="contact__form-wrap">
           <Reveal delay={100}>
             <ContactForm />
           </Reveal>
@@ -99,6 +101,7 @@ export function Contact() {
           </Reveal>
         </div>
       </div>
+
     </section>
   );
 }

@@ -1,59 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { processStages } from '../data/process';
+import { watchSection } from '../lib/scroll-engine';
 import { cn } from '../lib/utils';
 import { Reveal } from '../lib/reveal';
 import { SectionHead } from './SectionHead';
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
 export function Process() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [progress, setProgress] = useState(0);
-  const [activeStage, setActiveStage] = useState(0);
+  const percentRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
     const steps = Array.from(section.querySelectorAll<HTMLElement>('.process-step'));
-    let frame = 0;
 
-    const update = () => {
-      frame = 0;
-      const rect = section.getBoundingClientRect();
-      const sectionTop = rect.top + window.scrollY;
-      const distance = Math.max(1, section.offsetHeight - window.innerHeight);
-      const value = clamp((window.scrollY - sectionTop) / distance, 0, 1);
-      setProgress(value);
-
-      const center = window.scrollY + window.innerHeight * 0.52;
-      let next = 0;
-      steps.forEach((step, index) => {
-        const top = step.getBoundingClientRect().top + window.scrollY;
-        if (top <= center) next = index;
-      });
-      setActiveStage((current) => (current === next ? current : next));
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
+    return watchSection(section, (progress) => {
+      if (percentRef.current) {
+        percentRef.current.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
+      }
+      const next = Math.min(steps.length - 1, Math.floor(progress * steps.length));
+      steps.forEach((step, index) => step.classList.toggle('is-active', index === next));
+    });
   }, []);
 
   return (
     <section
-      className="section process"
+      className="section process section--progress"
       id="process"
       data-tone="light"
       aria-labelledby="process-title"
@@ -86,10 +58,10 @@ export function Process() {
             <span className="process__rail-number">05</span>
             <span className="process__rail-label">stages</span>
             <div className="process__bar" aria-hidden="true">
-              <span style={{ transform: `scaleX(${progress})` }} />
+              <span />
             </div>
-            <span className="process__rail-percent mono-label">
-              {String(Math.round(progress * 100)).padStart(2, '0')}%
+            <span className="process__rail-percent mono-label" ref={percentRef}>
+              00%
             </span>
             <p className="process__rail-note">
               A structured path from first conversation to launch — with room for the project to
@@ -101,7 +73,7 @@ export function Process() {
             {processStages.map((stage, index) => (
               <article
                 key={stage.index}
-                className={cn('process-step', activeStage === index && 'is-active')}
+                className={cn('process-step', index === 0 && 'is-active')}
               >
                 <div className="process-step__number">
                   <span className="mono-label">Stage</span>

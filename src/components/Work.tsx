@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { projects } from '../data/projects';
 import { scrollToPosition } from '../lib/scroll';
 import { useMediaQuery } from '../lib/use-media-query';
+import { clamp01, watchSection } from '../lib/scroll-engine';
 import { cn } from '../lib/utils';
 import { ArrowUpRight, External } from './icons';
 import { Reveal } from '../lib/reveal';
@@ -9,10 +10,6 @@ import { SectionHead } from './SectionHead';
 
 const liveCount = projects.filter((project) => project.status === 'live').length;
 const conceptCount = projects.filter((project) => project.status === 'concept').length;
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
 
 function ProjectLinks({ project }: { project: (typeof projects)[number] }) {
   if (project.links.length) {
@@ -44,7 +41,10 @@ function ProjectLinks({ project }: { project: (typeof projects)[number] }) {
         onClick={(event) => {
           event.preventDefault();
           const contact = document.getElementById('contact');
-          scrollToPosition(contact ? window.scrollY + contact.getBoundingClientRect().top : window.scrollY, 1200);
+          scrollToPosition(
+            contact ? window.scrollY + contact.getBoundingClientRect().top : window.scrollY,
+            1200,
+          );
         }}
       >
         Discuss a similar project
@@ -63,18 +63,23 @@ function ProjectSlide({
 }) {
   return (
     <article
-      className={cn('work-slide', project.visualSide === 'right' && 'work-slide--reverse')}
+      className={cn('work-slide', project.visualSide === 'right' && 'work-slide--reverse', active && 'work-slide--active')}
       aria-label={`${project.index} — ${project.title}`}
     >
       <div className="work-slide__visual">
         <div className="work-slide__frame">
-          <img
-            src={project.image.src}
-            alt={project.image.alt}
-            style={{ objectPosition: project.image.position ?? 'center' }}
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            {project.image.webp ? (
+              <source type="image/webp" srcSet={project.image.webp} />
+            ) : null}
+            <img
+              src={project.image.src}
+              alt={project.image.alt}
+              style={{ objectPosition: project.image.position ?? 'center' }}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
           <div className="work-slide__scrim" aria-hidden="true" />
           <span className="work-slide__index">{project.index}</span>
           <span className={cn('status-badge', project.status === 'live' && 'status-badge--live')}>
@@ -84,7 +89,6 @@ function ProjectSlide({
             {project.category.split('·')[0]?.trim()}
           </span>
         </div>
-        {active ? <span className="work-slide__glow" aria-hidden="true" /> : null}
       </div>
 
       <div className="work-slide__details">
@@ -118,48 +122,40 @@ function ProjectSlide({
 }
 
 export function Work() {
-  const [active, setActive] = useState(0);
   const galleryRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const slidesRef = useRef<Array<HTMLDivElement | null>>([]);
+  const [active, setActive] = useState(0);
   const desktop = useMediaQuery('(min-width: 1024px)');
 
   useEffect(() => {
+    const gallery = galleryRef.current;
+    if (!gallery) return;
     if (!desktop) {
       setActive(0);
       return;
     }
-    const gallery = galleryRef.current;
+
+    const slides = Array.from(gallery.querySelectorAll<HTMLElement>('.work-slide-slot'));
     const track = trackRef.current;
-    if (!gallery || !track) return;
+    const lastIndex = Math.max(1, projects.length - 1);
+    let zoomed = -1;
 
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = gallery.getBoundingClientRect();
-      const distance = Math.max(1, gallery.offsetHeight - window.innerHeight);
-      const progress = clamp(-rect.top / distance, 0, 1);
-      track.style.transform = `translate3d(${-progress * (projects.length - 1) * 100}%, 0, 0)`;
-      const next = Math.round(progress * (projects.length - 1));
+    return watchSection(gallery, (progress) => {
+      if (track) track.style.transform = `translate3d(${-progress * lastIndex * 100}%, 0, 0)`;
+      const next = Math.round(progress * lastIndex);
       setActive((current) => (current === next ? current : next));
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
+      if (next !== zoomed) {
+        if (zoomed >= 0) slides[zoomed]?.style.setProperty('--zoom', '0');
+        zoomed = next;
+      }
+      slides[zoomed]?.style.setProperty('--zoom', clamp01(progress * lastIndex - zoomed).toFixed(3));
+    });
   }, [desktop]);
 
   useEffect(() => {
-    slidesRef.current.forEach((slide, index) => {
+    document.querySelectorAll<HTMLElement>('.work-slide-slot').forEach((slot, index) => {
+      const slide = slot.querySelector<HTMLElement>('.work-slide');
       if (!slide) return;
       if (desktop && index !== active) {
         slide.setAttribute('inert', '');
