@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.s3.amazonaws.com/www.w3.org/2000/sitemap.xsd">
+  <url><loc>/</loc></url>
+  <url><loc>/#about</loc></url>
+  <url><loc>/#services</loc></url>
+  <url><loc>/#work</loc></url>
+  <url><loc>/#process</loc></url>
+  <url><loc>/#tech</loc></url>
+  <url><loc>/#contact</loc></url>
+</urlset>
